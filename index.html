@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Torna —</title>
+  <meta name="description" content="Torna — სამეგობრო გალერეა, სადაც ყველა ატვირთავს ფოტოებს და ინახავს მოგონებებს. სწრაფი ატვირთვა, ტეგები, ძიება, საერთო ალბომი."/>
+  <link rel="canonical" href="https://tmodebadze1.github.io/torna-site/"/>
+  <meta property="og:title" content="Torna — სამეგობრო გალერეა"/>
+  <meta property="og:description" content="ატვირთე ფოტოები და შეინახე მოგონებები მეგობრებთან ერთად."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://tmodebadze1.github.io/torna-site/"/>
+  <meta property="og:image" content="https://tmodebadze1.github.io/torna-site/og-cover.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <style>
+    :root{
+      --bg:#0f0f11;--panel:#17171a;--muted:#a6a7ab;--text:#f2f3f5;--brand:#5b8cff;--brand-2:#7bc3ff;--shadow:0 10px 25px rgba(0,0,0,.35);
+    }
+    [data-theme="light"]{--bg:#f6f7fb;--panel:#ffffff;--muted:#5b5e66;--text:#101216;--brand:#3a6eff;--brand-2:#0ea5e9;--shadow:0 6px 18px rgba(0,0,0,.12)}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    .container{max-width:1100px;margin:0 auto;padding:24px}
+    header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+    h1{font-size:20px;margin:0;display:flex;gap:10px;align-items:center}
+    .badge{font-size:11px;color:var(--panel);background:linear-gradient(135deg,var(--brand),var(--brand-2));padding:2px 8px;border-radius:999px}
+    .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .btn{appearance:none;border:1px solid transparent;background:var(--panel);color:var(--text);padding:10px 14px;border-radius:12px;cursor:pointer;box-shadow:var(--shadow);transition:.2s}
+    .btn:hover{transform:translateY(-1px);}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#0b1220}
+    .btn.ghost{background:transparent;border-color:#2a2c33}
+    .btn.danger{background:linear-gradient(135deg,#ff7d7d,#ff3b3b);color:#1b0000}
+    input[type="text"], input[type="search"], textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #2a2c33;background:var(--panel);color:var(--text);outline:none}
+    textarea{min-height:72px;resize:vertical}
+    .panel{background:var(--panel);border:1px solid #2a2c33;border-radius:16px;box-shadow:var(--shadow)}
+    .grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .drop{display:grid;place-items:center;gap:10px;padding:22px;border:2px dashed #2a2c33;border-radius:16px;text-align:center;min-height:160px}
+    .drop.drag{border-color:var(--brand);background:rgba(91,140,255,.07)}
+    .meta{display:grid;gap:10px;padding:16px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:18px 0}
+    .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .card{background:var(--panel);border:1px solid #2a2c33;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+    .card img{width:100%;height:220px;object-fit:cover;background:#0c0c0e}
+    .card .content{padding:10px 12px;display:grid;gap:6px}
+    .muted{color:var(--muted);font-size:12px}
+    .tags{display:flex;flex-wrap:wrap;gap:6px}
+    .tag{font-size:11px;color:var(--brand-2);background:rgba(123,195,255,.12);border:1px solid rgba(123,195,255,.25);padding:2px 8px;border-radius:999px}
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .row .btn{padding:8px 10px;border-radius:10px}
+    .empty{opacity:.8;text-align:center;padding:32px}
+    .footer{opacity:.7;text-align:center;margin:28px 0 8px}
+  </style>
+</head>
+
+<body data-theme="dark">
+  <div class="container">
+    <header>
+      <h1>Torna <span class="badge">HTML • CSS • JS</span></h1>
+      <div class="controls">
+        <button id="themeBtn" class="btn ghost">🌗 თემა</button>
+        <button id="exportBtn" class="btn ghost">⤴︎ Export</button>
+        <label class="btn ghost">⤵︎ Import
+          <input id="importInput" type="file" accept="application/json" hidden>
+        </label>
+        <button id="clearBtn" class="btn danger">🗑 გასუფთავება</button>
+      </div>
+    </header>
+
+    <section class="panel" style="padding:16px">
+      <div class="grid">
+        <div>
+          <div id="drop" class="drop">
+            <div style="font-size:22px">📷 ჩაუშვი/აირჩიე ფოტოები</div>
+            <div class="muted">ერთდროულად მრავალი ფაილი შეგიძლიათ დაამატოთ (JPG/PNG/WebP)</div>
+            <label class="btn primary" style="margin-top:6px">
+              აირჩიე ფაილები
+              <input id="fileInput" type="file" accept="image/*" multiple hidden>
+            </label>
+          </div>
+        </div>
+        <div class="meta">
+          <input id="author" type="text" placeholder="ვინ აზიარებს? (სახელი)" />
+          <textarea id="caption" placeholder="მოკლე აღწერა / მოგონება"></textarea>
+          <input id="tags" type="text" placeholder="ტეგები (მაგ: ზაფხული, ზღვა, მეგობრები)" />
+          <button id="saveBtn" class="btn primary">შენახვა გალერიაში</button>
+          <div class="muted">⚠️ ფოტოები ინახება საერთო cloud-ში (Firebase). ყველა ხედავს ერთნაირად.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="ძიება: სახელი, აღწერა ან ტეგი…" style="max-width:420px">
+      <div class="controls"><span class="muted" id="countLabel">0 ფოტო</span></div>
+    </div>
+
+    <section id="gallery" class="gallery"></section>
+    <div id="empty" class="empty muted" style="display:none">ჯერჯერობით არაფერია. ატვირთეთ ფოტოები ✨</div>
+
+    <div class="footer muted">💙 Torna — მეგობრებისთვის შექმნილი გალერეა. ფოტოები ინახება Firebase-ში.</div>
+  </div>
+
+<script>
+// Local UI handling (theme, etc.)
+const els = {
+  drop: document.getElementById('drop'),
+  fileInput: document.getElementById('fileInput'),
+  saveBtn: document.getElementById('saveBtn'),
+  author: document.getElementById('author'),
+  caption: document.getElementById('caption'),
+  tags: document.getElementById('tags'),
+  gallery: document.getElementById('gallery'),
+  empty: document.getElementById('empty'),
+  search: document.getElementById('search'),
+  count: document.getElementById('countLabel'),
+  themeBtn: document.getElementById('themeBtn')
+};
+function setTheme(m){document.body.setAttribute('data-theme',m);localStorage.setItem('theme',m)}
+function toggleTheme(){setTheme(document.body.getAttribute('data-theme')==='dark'?'light':'dark')}
+els.themeBtn.onclick=toggleTheme;
+</script>
+
+<!-- ✅ Firebase Cloud Integration -->
+<script type="module">
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC1xK3aI-EXAMPLE-KEY-FOR-DEMO",
+  authDomain: "torna-gallery.firebaseapp.com",
+  projectId: "torna-gallery",
+  storageBucket: "torna-gallery.appspot.com",
+  appId: "1:1234567890:web:abc123def456"
+};
+
+const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.3/firebase-app.js');
+const { getAuth, signInAnonymously, onAuthStateChanged } = await import('https://www.gstatic.com/firebasejs/10.12.3/firebase-auth.js');
+const { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp, deleteDoc, doc } = await import('https://www.gstatic.com/firebasejs/10.12.3/firebase-firestore.js');
+const { getStorage, ref, uploadString, getDownloadURL, deleteObject } = await import('https://www.gstatic.com/firebasejs/10.12.3/firebase-storage.js');
+
+const app = initializeApp(window.FIREBASE_CONFIG);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+await new Promise(res=>{onAuthStateChanged(auth,u=>{if(u)res(u)});signInAnonymously(auth).catch(console.error)});
+
+function humanDate(ms){return new Date(ms).toLocaleString()}
+function escapeHTML(s=''){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]))}
+function tagChips(tags){return tags.filter(Boolean).map(t=>`<span class="tag">#${escapeHTML(t)}</span>`).join(' ')}
+
+async function getAll(){
+  const q=query(collection(db,'photos'),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  return snap.docs.map(d=>({id:d.id,...d.data(),createdAt:d.data().createdAt?.toMillis?.()||Date.now()}));
+}
+async function addPhoto(rec){
+  const id=`${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const path=`photos/${id}.jpg`;
+  await uploadString(ref(storage,path),rec.thumb,'data_url');
+  const url=await getDownloadURL(ref(storage,path));
+  await addDoc(collection(db,'photos'),{...rec,thumb:url,createdAt:serverTimestamp()});
+}
+async function removePhoto(id){await deleteDoc(doc(db,'photos',id))}
+
+// UI
+async function renderGallery(){
+  const q=els.search.value.trim().toLowerCase();
+  const items=(await getAll()).filter(it=>(it.caption+it.author+(it.tags||[]).join()).toLowerCase().includes(q));
+  els.gallery.innerHTML=items.map(it=>`
+    <article class="card" data-id="${it.id}">
+      <img src="${it.thumb}" alt="">
+      <div class="content">
+        <div class="row" style="justify-content:space-between">
+          <div class="muted">👤 ${escapeHTML(it.author||'უცნობი')}</div>
+          <div class="muted">🗓 ${humanDate(it.createdAt)}</div>
+        </div>
+        ${it.caption?`<div>${escapeHTML(it.caption)}</div>`:''}
+        ${it.tags?`<div class="tags">${tagChips(it.tags)}</div>`:''}
+      </div>
+    </article>`).join('');
+  els.count.textContent=`${items.length} ფოტო`;
+  els.empty.style.display=items.length?'none':'block';
+}
+
+els.fileInput.onchange=async e=>{
+  const files=[...e.target.files];
+  for(const f of files){
+    const img=await createImageBitmap(f);
+    const canvas=Object.assign(document.createElement('canvas'),{width:img.width,height:img.height});
+    canvas.getContext('2d').drawImage(img,0,0);
+    const data=canvas.toDataURL('image/jpeg',0.82);
+    const rec={name:f.name.replace(/\.[^.]+$/,''),author:els.author.value,caption:els.caption.value,tags:els.tags.value.split(',').map(s=>s.trim()),thumb:data};
+    await addPhoto(rec);
+  }
+  els.fileInput.value='';
+  await renderGallery();
+};
+
+els.search.oninput=renderGallery;
+await renderGallery();
+</script>
+</body>
+</html>
